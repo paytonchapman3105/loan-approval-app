@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import pickle
+import altair as alt
 from pathlib import Path
 
 # Page settings
@@ -70,15 +71,17 @@ with right:
     categorical_inputs = {}
 
     for col, choices in options.items():
-        if col != "Lender":
+        if col not in ["Lender", "Ever_Bankrupt_or_Foreclose"]:
             categorical_inputs[col] = st.selectbox(
                 col.replace("_", " "),
-                choices
+                choices,
+                key=f"input_{col}"
             )
 
-        bankruptcy = st.selectbox(
+    bankruptcy = st.selectbox(
         "Ever Bankrupt or Foreclosed?",
-        ["No", "Yes"]
+        ["No", "Yes"],
+        key="bankruptcy_input"
     )
 
     categorical_inputs["Ever_Bankrupt_or_Foreclose"] = (
@@ -87,7 +90,8 @@ with right:
 
     lender = st.selectbox(
         "Current Lender",
-        ["A", "B", "C"]
+        ["A", "B", "C"],
+        key="lender_input"
     )
 
 # Make predictions
@@ -105,7 +109,7 @@ if st.button("Analyze Application", type="primary"):
 
     # Match the encoding used during training
     encoded = pd.DataFrame(
-        0, index=[0], columns=features
+        0.0, index=[0], columns=features
     )
 
     for col, value in applicant.items():
@@ -117,7 +121,7 @@ if st.button("Analyze Application", type="primary"):
     # Predict approval using the final model
     prediction = model.predict(encoded)[0]
 
-    # Estimate approval probability
+    # Estimate approval probability using routing model
     probability = routing_model.predict_proba(encoded)[0, 1]
 
     st.divider()
@@ -188,21 +192,24 @@ if st.button("Analyze Application", type="primary"):
         use_container_width=True
     )
 
-
-    import altair as alt
-
+    # Visualize expected payouts
     st.subheader("Expected Payout by Lender")
 
     chart = alt.Chart(results).mark_bar(
         cornerRadiusTopLeft=5,
         cornerRadiusTopRight=5
     ).encode(
-        x=alt.X("Lender:N", title="Lender",
-                axis=alt.Axis(labelAngle=0)),
-        y=alt.Y("Expected Payout:Q",
-                title="Expected Payout ($)",
-                scale=alt.Scale(zero=True),
-                axis=alt.Axis(format="$,.0f")),
+        x=alt.X(
+            "Lender:N",
+            title="Lender",
+            axis=alt.Axis(labelAngle=0)
+        ),
+        y=alt.Y(
+            "Expected Payout:Q",
+            title="Expected Payout ($)",
+            scale=alt.Scale(zero=True),
+            axis=alt.Axis(format="$,.0f")
+        ),
         color=alt.condition(
             alt.datum.Lender == best["Lender"],
             alt.value("#2E8B57"),
@@ -210,7 +217,14 @@ if st.button("Analyze Application", type="primary"):
         ),
         tooltip=[
             "Lender",
-            alt.Tooltip("Expected Payout:Q", format="$.2f")
+            alt.Tooltip(
+                "Approval Probability:Q",
+                format=".1%"
+            ),
+            alt.Tooltip(
+                "Expected Payout:Q",
+                format="$.2f"
+            )
         ]
     ).properties(height=350)
 
