@@ -121,6 +121,7 @@ if st.button("Analyze Application", type="primary"):
     probability = routing_model.predict_proba(encoded)[0, 1]
 
     st.divider()
+
     st.subheader("Prediction Results")
 
     col1, col2 = st.columns(2)
@@ -130,7 +131,7 @@ if st.button("Analyze Application", type="primary"):
         "Approved" if prediction == 1 else "Denied"
     )
 
-        col2.metric(
+    col2.metric(
         "Estimated Approval Probability",
         f"{probability:.1%}"
     )
