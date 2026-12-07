@@ -76,6 +76,15 @@ with right:
                 choices
             )
 
+        bankruptcy = st.selectbox(
+        "Ever Bankrupt or Foreclosed?",
+        ["No", "Yes"]
+    )
+
+    categorical_inputs["Ever_Bankrupt_or_Foreclose"] = (
+        1 if bankruptcy == "Yes" else 0
+    )
+
     lender = st.selectbox(
         "Current Lender",
         ["A", "B", "C"]
