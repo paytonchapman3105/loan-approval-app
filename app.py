@@ -121,9 +121,17 @@ if st.button("Analyze Application", type="primary"):
         "Approved" if prediction == 1 else "Denied"
     )
 
-    col2.metric(
+        col2.metric(
         "Estimated Approval Probability",
         f"{probability:.1%}"
+    )
+
+    st.caption(
+        "The predicted outcome uses a class-balanced decision "
+        "tree, while the estimated approval probability uses "
+        "an unweighted decision tree for revenue estimation. "
+        "Because these are separate models, their results "
+        "may differ."
     )
 
     # Compare expected payouts across lenders
@@ -170,9 +178,40 @@ if st.button("Analyze Application", type="primary"):
         use_container_width=True
     )
 
-    st.bar_chart(
-        results.set_index("Lender")["Expected Payout"]
-    )
+        import altair as alt
+
+    st.subheader("Expected Payout by Lender")
+
+    chart = alt.Chart(results).mark_bar(
+        cornerRadiusTopLeft=5,
+        cornerRadiusTopRight=5
+    ).encode(
+        x=alt.X(
+            "Lender:N",
+            title="Lender",
+            axis=alt.Axis(labelAngle=0)
+        ),
+        y=alt.Y(
+            "Expected Payout:Q",
+            title="Expected Payout ($)",
+            scale=alt.Scale(zero=True),
+            axis=alt.Axis(format="$,.0f")
+        ),
+        color=alt.condition(
+            alt.datum.Lender == best["Lender"],
+            alt.value("#2E8B57"),
+            alt.value("#A0B4C8")
+        ),
+        tooltip=[
+            "Lender",
+            alt.Tooltip(
+                "Expected Payout:Q",
+                format="$.2f"
+            )
+        ]
+    ).properties(height=350)
+
+    st.altair_chart(chart, use_container_width=True)
 
     st.caption(
         "Predictions and payouts are estimates, "
