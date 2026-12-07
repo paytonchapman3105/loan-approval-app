@@ -188,7 +188,8 @@ if st.button("Analyze Application", type="primary"):
         use_container_width=True
     )
 
-        import altair as alt
+
+    import altair as alt
 
     st.subheader("Expected Payout by Lender")
 
@@ -196,17 +197,12 @@ if st.button("Analyze Application", type="primary"):
         cornerRadiusTopLeft=5,
         cornerRadiusTopRight=5
     ).encode(
-        x=alt.X(
-            "Lender:N",
-            title="Lender",
-            axis=alt.Axis(labelAngle=0)
-        ),
-        y=alt.Y(
-            "Expected Payout:Q",
-            title="Expected Payout ($)",
-            scale=alt.Scale(zero=True),
-            axis=alt.Axis(format="$,.0f")
-        ),
+        x=alt.X("Lender:N", title="Lender",
+                axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("Expected Payout:Q",
+                title="Expected Payout ($)",
+                scale=alt.Scale(zero=True),
+                axis=alt.Axis(format="$,.0f")),
         color=alt.condition(
             alt.datum.Lender == best["Lender"],
             alt.value("#2E8B57"),
@@ -214,10 +210,7 @@ if st.button("Analyze Application", type="primary"):
         ),
         tooltip=[
             "Lender",
-            alt.Tooltip(
-                "Expected Payout:Q",
-                format="$.2f"
-            )
+            alt.Tooltip("Expected Payout:Q", format="$.2f")
         ]
     ).properties(height=350)
 
